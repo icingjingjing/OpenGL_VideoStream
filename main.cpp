@@ -5,6 +5,7 @@
 #include <thread>
 #include <cstring>
 #include <winsock2.h>
+#include "VideoStreamer.h"
 
 // 前向声明
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
@@ -207,25 +208,13 @@ int main()
         std::cout << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!" << std::endl;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-    // 初始化 Winsock
-    WSADATA wsaData;
-    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
-        std::cerr << "WSAStartup failed" << std::endl;
-        return -1;
+    // 初始化视频流处理器
+    VideoStreamer videoStreamer;
+    if (!videoStreamer.initialize(SCR_WIDTH, SCR_HEIGHT, 5, "127.0.0.1", 5000)) {
+        std::cerr << "Failed to initialize video streamer" << std::endl;
+    } else {
+        videoStreamer.registerTexture(textureColorbuffer);
     }
-
-    // 创建 UDP 套接字
-    SOCKET udpSocket = socket(AF_INET, SOCK_DGRAM, 0);
-    if (udpSocket == INVALID_SOCKET) {
-        std::cerr << "socket creation failed" << std::endl;
-        WSACleanup();
-        return -1;
-    }
-
-    sockaddr_in serverAddr;
-    serverAddr.sin_family = AF_INET;
-    serverAddr.sin_port = htons(5000); // 推流端口
-    serverAddr.sin_addr.s_addr = inet_addr("127.0.0.1"); // 本地测试
 
     // 渲染循环
     float lastTime = glfwGetTime();
@@ -264,15 +253,13 @@ int main()
         // 第三阶段：视频流处理（简化版，实际应用中需要集成NVENC）
         // 注意：实际应用中应使用NVIDIA NVENC API进行GPU硬件编码
         // 以下为简化示例，仅发送固定数据包
-        if (currentTime - lastTime >= 0.033f) { // 约30fps
-            char packet[1024];
-            memset(packet, 0, sizeof(packet));
-            // 实际应用中应填充H.265编码数据
-            // 这里仅发送测试数据
-            snprintf(packet, sizeof(packet), "H.265 frame at time: %.2f", currentTime);
-
-            sendto(udpSocket, packet, strlen(packet), 0,
-                   (sockaddr*)&serverAddr, sizeof(serverAddr));
+        // 视频流处理（使用硬件编码）
+        static float lastStreamTime = 0.0f;
+        if (currentTime - lastStreamTime >= 0.033f) {
+            if (videoStreamer.isReady()) {
+                videoStreamer.encodeAndSendFrame();
+            }
+            lastStreamTime = currentTime;
         }
 
         glfwSwapBuffers(window);
@@ -287,8 +274,6 @@ int main()
     glDeleteBuffers(1, &postEBO);
     glDeleteFramebuffers(1, &FBO);
 
-    closesocket(udpSocket);
-    WSACleanup();
     glfwTerminate();
     return 0;
 }
@@ -303,10 +288,3 @@ void processInput(GLFWwindow *window)
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 }
-
-// 注意：实际应用中需要集成NVIDIA NVENC SDK进行硬件编码
-// 以下是简要说明：
-// 1. 使用CUDA-OpenGL互操作将FBO纹理注册到CUDA
-// 2. 将纹理数据传递给NVENC进行H.265编码
-// 3. 获取编码后的bitstream并通过UDP发送
-// 4. 避免CPU-GPU数据拷贝，尽量在GPU内存中处理

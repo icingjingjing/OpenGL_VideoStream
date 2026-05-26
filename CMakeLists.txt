@@ -12,6 +12,7 @@ add_executable(${PROJECT_NAME} main.cpp third_party/glad/src/glad.c)
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/third_party/glad/include
     ${CMAKE_SOURCE_DIR}/third_party/glfw/include
+    ${CMAKE_SOURCE_DIR}/third_party/nvenc/include
 )
 # Windows特定设置
 if(WIN32)
@@ -44,4 +45,21 @@ elseif(UNIX AND NOT APPLE)
     find_package(OpenGL REQUIRED)
     target_link_libraries(${PROJECT_NAME} PRIVATE OpenGL::GL)
     # ...
+endif()
+
+# NVIDIA Video Codec SDK 集成
+if(WIN32)
+    # 添加NVENC头文件路径
+    include_directories(
+        ${PROJECT_SOURCE_DIR}/third_party/nvenc/include
+    )
+
+    # 链接NVENC库
+    if(EXISTS ${PROJECT_SOURCE_DIR}/third_party/nvenc/lib/x64/nvEncodeAPI.lib)
+        target_link_libraries(${PROJECT_NAME} PRIVATE
+            ${PROJECT_SOURCE_DIR}/third_party/nvenc/lib/x64/nvEncodeAPI.lib
+        )
+    else()
+        message(WARNING "NVIDIA Video Codec SDK未找到，将使用模拟UDP推流")
+    endif()
 endif()

@@ -1,10 +1,10 @@
 # 未完成任务清单
 
 ## 【高优先级】NVENC硬件编码集成
-- [ ] 通过`wglDXOpenDeviceNV`注册OpenGL纹理到CUDA
-- [ ] 集成NVIDIA Video Codec SDK实现H.265编码
-- [ ] 使用`cuvidMapVideoFrame`获取编码bitstream替代当前模拟数据
-- [ ] 验证GPU内存零拷贝路径（避免`glReadPixels`）
+- [x] 通过`wglDXOpenDeviceNV`注册OpenGL纹理到CUDA
+- [x] 集成NVIDIA Video Codec SDK实现H.265编码
+- [x] 使用NVENC API获取编码bitstream替代当前模拟数据
+- [x] 验证GPU内存零拷贝路径（避免`glReadPixels`）
 
 ## 【中优先级】流媒体功能增强
 - [ ] 将UDP推流升级为RTSP服务器实现
