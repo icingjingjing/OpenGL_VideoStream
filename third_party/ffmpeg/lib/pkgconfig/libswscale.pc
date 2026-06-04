@@ -1,0 +1,14 @@
+prefix=/d/AA_qinle/code/ffmepg_mk/install
+exec_prefix=${prefix}
+libdir=/d/AA_qinle/code/ffmepg_mk/install/lib
+includedir=/d/AA_qinle/code/ffmepg_mk/install/include
+
+Name: libswscale
+Description: FFmpeg image rescaling library
+Version: 6.7.100
+Requires: 
+Requires.private: libavutil >= 57.28.100
+Conflicts:
+Libs: -L${libdir}  -lswscale 
+Libs.private: 
+Cflags: -I${includedir}

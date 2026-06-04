@@ -1,0 +1,14 @@
+prefix=/d/AA_qinle/code/ffmepg_mk/install
+exec_prefix=${prefix}
+libdir=/d/AA_qinle/code/ffmepg_mk/install/lib
+includedir=/d/AA_qinle/code/ffmepg_mk/install/include
+
+Name: libavcodec
+Description: FFmpeg codec library
+Version: 59.37.100
+Requires: 
+Requires.private: libswresample >= 4.7.100, libavutil >= 57.28.100
+Conflicts:
+Libs: -L${libdir}  -lavcodec 
+Libs.private: libdavs2.lib -MACHINE:X64 libuavs3d.lib -MACHINE:X64 libx264.lib -MACHINE:X64 libx265.lib -MACHINE:X64 libxavs2.lib -MACHINE:X64 mfuuid.lib ole32.lib strmiids.lib ole32.lib user32.lib
+Cflags: -I${includedir}

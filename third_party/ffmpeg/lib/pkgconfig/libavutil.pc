@@ -1,0 +1,14 @@
+prefix=/d/AA_qinle/code/ffmepg_mk/install
+exec_prefix=${prefix}
+libdir=/d/AA_qinle/code/ffmepg_mk/install/lib
+includedir=/d/AA_qinle/code/ffmepg_mk/install/include
+
+Name: libavutil
+Description: FFmpeg utility library
+Version: 57.28.100
+Requires: 
+Requires.private: 
+Conflicts:
+Libs: -L${libdir}  -lavutil 
+Libs.private: user32.lib bcrypt.lib
+Cflags: -I${includedir}

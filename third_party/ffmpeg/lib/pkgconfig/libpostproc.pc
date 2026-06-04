@@ -1,0 +1,14 @@
+prefix=/d/AA_qinle/code/ffmepg_mk/install
+exec_prefix=${prefix}
+libdir=/d/AA_qinle/code/ffmepg_mk/install/lib
+includedir=/d/AA_qinle/code/ffmepg_mk/install/include
+
+Name: libpostproc
+Description: FFmpeg postprocessing library
+Version: 56.6.100
+Requires: 
+Requires.private: libavutil >= 57.28.100
+Conflicts:
+Libs: -L${libdir}  -lpostproc 
+Libs.private: 
+Cflags: -I${includedir}
